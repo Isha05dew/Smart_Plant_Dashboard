@@ -1,35 +1,61 @@
-import { useState } from 'react'
-import reactLogo from './assets/react.svg'
-import viteLogo from '/vite.svg'
-import './App.css'
+// src/App.jsx
+import "./App.css";
+import Scene from "./components/three/Scene";
+import DataPanel from "./components/ui/DataPanel";
+import ControlPanel from "./components/ui/ControlPanel";
+import MoistureChart from "./components/charts/MoistureChart";
+import { usePlantData } from "./hooks/usePlantData";
 
 function App() {
-  const [count, setCount] = useState(0)
+  const { plantData, togglePump, setAutoMode, toggleAI, loading } =
+    usePlantData();
 
   return (
-    <>
-      <div>
-        <a href="https://vite.dev" target="_blank">
-          <img src={viteLogo} className="logo" alt="Vite logo" />
-        </a>
-        <a href="https://react.dev" target="_blank">
-          <img src={reactLogo} className="logo react" alt="React logo" />
-        </a>
+    <div className="app-container">
+      {/* Header */}
+      <header className="app-header">
+        <h1>🌱 Smart Plant Monitoring System</h1>
+        <div className="status-indicators">
+          <span
+            className={`status ${plantData.pumpStatus ? "watering" : "idle"}`}
+          >
+            {plantData.pumpStatus ? "WATERING" : "IDLE"}
+          </span>
+          <span
+            className={`status ${plantData.isAutoMode ? "auto" : "manual"}`}
+          >
+            {plantData.isAutoMode ? "AUTO" : "MANUAL"}
+          </span>
+          <span
+            className={`status ${plantData.aiEnabled ? "ai-on" : "ai-off"}`}
+          >
+            AI: {plantData.aiEnabled ? "ON" : "OFF"}
+          </span>
+        </div>
+      </header>
+
+      {/* Main Content */}
+      <div className="main-content">
+        {/* 3D Visualization Section */}
+        <div className="visualization-panel">
+          <Scene plantData={plantData} />
+        </div>
+
+        {/* Data & Controls Section */}
+        <div className="data-panel">
+          <DataPanel plantData={plantData} />
+          <MoistureChart data={plantData.historicalData} />
+          <ControlPanel
+            plantData={plantData}
+            togglePump={togglePump}
+            setAutoMode={setAutoMode}
+            toggleAI={toggleAI}
+            loading={loading}
+          />
+        </div>
       </div>
-      <h1>Vite + React</h1>
-      <div className="card">
-        <button onClick={() => setCount((count) => count + 1)}>
-          count is {count}
-        </button>
-        <p>
-          Edit <code>src/App.jsx</code> and save to test HMR
-        </p>
-      </div>
-      <p className="read-the-docs">
-        Click on the Vite and React logos to learn more
-      </p>
-    </>
-  )
+    </div>
+  );
 }
 
-export default App
+export default App;
